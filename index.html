@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Profile Card Generator</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>User Profile Generator</h1>
+
+        <form id="profileForm">
+
+            <input type="text" id="name"
+            placeholder="Enter your name">
+
+            <textarea id="bio"
+            placeholder="Write your bio"></textarea>
+
+            <input type="text" id="image"
+            placeholder="Enter image URL">
+
+            <button type="submit">Create Profile</button>
+
+        </form>
+
+        <p id="message"></p>
+
+        <div id="card"></div>
+    </div>
+
+    <script>
+        const form = document.getElementById("profileForm");
+
+        form.addEventListener("submit", async function(e) {
+
+            e.preventDefault();
+
+            const data = {
+                name: document.getElementById("name").value,
+                bio: document.getElementById("bio").value,
+                image: document.getElementById("image").value
+            };
+
+            try {
+                const response = await fetch("/profile", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                const message = document.getElementById("message");
+                const card = document.getElementById("card");
+
+                if (!response.ok) {
+                    message.textContent = result.error;
+                    card.replaceChildren();
+                    return;
+                }
+
+                message.textContent = "Profile created successfully!";
+
+                card.replaceChildren();
+
+                const img = document.createElement("img");
+                img.src = result.image;
+                img.alt = "Profile picture";
+
+                const heading = document.createElement("h2");
+                heading.textContent = result.name;
+
+                const paragraph = document.createElement("p");
+                paragraph.textContent = result.bio;
+
+                card.append(img, heading, paragraph);
+
+            } catch (error) {
+                document.getElementById("message").textContent =
+                    "Something went wrong!";
+            }
+
+        });
+    </script>
+
+</body>
+</html>
